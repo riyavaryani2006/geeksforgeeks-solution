@@ -1,0 +1,4 @@
+# [Graph Diameter](https://www.geeksforgeeks.org/problems/diameter-of-a-graph/1)
+## Medium
+Given an undirected connected graph with V vertices numbered from 0 to V - 1, represented as an adjacency list adj[][], where adj[u] contains all vertices directly connected to vertex u.Find the diameter of the graph. Diameter of a graph is the number of edges in the longest path between any two vertices in the graph.Note: The graph does not contain any cycles.Examples:Input: adj[][] = [[1, 4], [0, 3, 2], [1, 5], [1], [0], [2]]    Output: 4
+Explanation: The longest path in the graph is from vertices 4 to vertices 5 (4 -&gt; 0 -&gt; 1 -&gt; 2 -&gt; 5).Input: adj[][] = [[2, 4, 3], [3, 6], [0], [0, 1, 5], [0], [3], [1]]    Output: 4Explanation: The longest path in the graph is from vertices 2 to vertices 6 (2 -&gt; 0 -&gt; 3 -&gt; 1 -&gt; 6).
