@@ -2,87 +2,72 @@ import java.util.*;
 
 class Solution {
     public ArrayList<Integer> shortestPath(ArrayList<ArrayList<ArrayList<Integer>>> adj, int src, int dest) {
-        int n = adj.size();
-        long[] dist = new long[n + 1];
-        Arrays.fill(dist, Long.MAX_VALUE);
+        int n = adj.size(); // vertices are 1..n, stored at 0..n-1 in adj
+        final long INF = Long.MAX_VALUE / 4;
 
-        @SuppressWarnings("unchecked")
-        ArrayList<Integer>[] bestPath = new ArrayList[n + 1];
+        long[] distToDest = new long[n + 1];
+        Arrays.fill(distToDest, INF);
 
-        PriorityQueue<State> pq = new PriorityQueue<>((a, b) -> {
-            if (a.dist != b.dist) return Long.compare(a.dist, b.dist);
-            return compareLists(a.path, b.path);
-        });
-
-        ArrayList<Integer> startPath = new ArrayList<>();
-        startPath.add(src);
-        dist[src] = 0L;
-        bestPath[src] = startPath;
-        pq.offer(new State(0L, src, startPath));
+        PriorityQueue<long[]> pq = new PriorityQueue<>(Comparator.comparingLong(a -> a[0]));
+        distToDest[dest] = 0L;
+        pq.offer(new long[]{0L, dest});
 
         while (!pq.isEmpty()) {
-            State curr = pq.poll();
-            int u = curr.node;
+            long[] curr = pq.poll();
+            long d = curr[0];
+            int u = (int) curr[1];
 
-            if (curr.dist > dist[u]) continue;
-            if (curr.dist == dist[u] && bestPath[u] != null && compareLists(curr.path, bestPath[u]) > 0) {
-                continue;
+            if (d > distToDest[u]) continue;
+            if (u - 1 < 0 || u - 1 >= n) continue;
+
+            for (ArrayList<Integer> edge : adj.get(u - 1)) {
+                int v = edge.get(0);
+                long w = edge.get(1);
+                if (v >= 1 && v <= n && d + w < distToDest[v]) {
+                    distToDest[v] = d + w;
+                    pq.offer(new long[]{distToDest[v], v});
+                }
             }
+        }
 
-            ArrayList<ArrayList<Integer>> neighbors = (u - 1 >= 0 && u - 1 < n) ? adj.get(u - 1) : null;
-            if (neighbors == null) continue;
+        ArrayList<Integer> path = new ArrayList<>();
+        if (distToDest[src] >= INF) {
+            path.add(-1);
+            return path;
+        }
 
+        int curr = src;
+        long rem = distToDest[src];
+        path.add(curr);
+
+        while (curr != dest) {
+            int bestNext = -1;
+            long bestWeight = 0L;
+
+            ArrayList<ArrayList<Integer>> neighbors = adj.get(curr - 1);
             for (ArrayList<Integer> edge : neighbors) {
                 int v = edge.get(0);
                 long w = edge.get(1);
-                if (v > n || dist[u] == Long.MAX_VALUE) continue;
-
-                long newDist = dist[u] + w;
-                ArrayList<Integer> nextPath = new ArrayList<>(curr.path);
-                nextPath.add(v);
-
-                boolean better = false;
-                if (newDist < dist[v]) {
-                    better = true;
-                } else if (newDist == dist[v] && (bestPath[v] == null || compareLists(nextPath, bestPath[v]) < 0)) {
-                    better = true;
-                }
-
-                if (better) {
-                    dist[v] = newDist;
-                    bestPath[v] = nextPath;
-                    pq.offer(new State(newDist, v, nextPath));
+                if (v >= 1 && v <= n && distToDest[v] < INF && w + distToDest[v] == rem) {
+                    if (bestNext == -1 || v < bestNext) {
+                        bestNext = v;
+                        bestWeight = w;
+                    }
                 }
             }
+
+            if (bestNext == -1) {
+                ArrayList<Integer> unreachable = new ArrayList<>();
+                unreachable.add(-1);
+                return unreachable;
+            }
+
+            curr = bestNext;
+            rem -= bestWeight;
+            path.add(curr);
         }
 
-        if (dist[dest] == Long.MAX_VALUE || bestPath[dest] == null) {
-            ArrayList<Integer> res = new ArrayList<>();
-            res.add(-1);
-            return res;
-        }
-        return bestPath[dest];
-    }
-
-    private int compareLists(List<Integer> a, List<Integer> b) {
-        int len = Math.min(a.size(), b.size());
-        for (int i = 0; i < len; i++) {
-            int cmp = Integer.compare(a.get(i), b.get(i));
-            if (cmp != 0) return cmp;
-        }
-        return Integer.compare(a.size(), b.size());
-    }
-
-    private static class State {
-        long dist;
-        int node;
-        ArrayList<Integer> path;
-
-        State(long dist, int node, ArrayList<Integer> path) {
-            this.dist = dist;
-            this.node = node;
-            this.path = path;
-        }
+        return path;
     }
 }
 
