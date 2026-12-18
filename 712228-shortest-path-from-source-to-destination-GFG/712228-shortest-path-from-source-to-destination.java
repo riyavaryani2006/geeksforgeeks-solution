@@ -2,7 +2,7 @@ import java.util.*;
 
 class Solution {
     public ArrayList<Integer> shortestPath(ArrayList<ArrayList<ArrayList<Integer>>> adj, int src, int dest) {
-        int n = adj.size(); // vertices are 1..n, stored at 0..n-1 in adj
+        int n = adj.size(); 
         final long INF = Long.MAX_VALUE / 4;
 
         long[] distToDest = new long[n + 1];
