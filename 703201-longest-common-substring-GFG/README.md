@@ -1,0 +1,4 @@
+# [Longest Common Substring](https://www.geeksforgeeks.org/problems/longest-common-substring1452/1)
+## Medium
+Given two strings s1 and s2, find the length of the longest substring that appears in both strings.Note:&nbsp;The comparison is case-sensitive, meaning uppercase and lowercase characters are considered different (e.g., 'A' ≠ 'a').Examples:Input: s1 = "acbc", s2 = "abc"Output: 2Explanation: The longest common substring is "bc", which has a length of 2.Input: s1 = "YZ", s2 = "yz"
+Output: 0Explanation: Comparison is case-sensitive, so 'Y' ≠ 'y' and 'Z' ≠ 'z'. Hence, no common substring exists.Input: s1 = "abc", s2 = ""Output: 0Explanation: Since the second string is empty, no common substring exists.
