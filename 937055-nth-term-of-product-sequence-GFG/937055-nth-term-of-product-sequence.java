@@ -1,49 +1,48 @@
 class Solution {
     private static final long MOD = 1_000_000_007L;
-    private static final long PHI_MOD = MOD - 1; // 1_000_000_006L (MOD is prime)
 
     public int findNthTerm(int n, int[] arr) {
         int k = arr.length;
+        long[] f = new long[n + 1];
+
+        long prod = 1L;
+        int zeroCount = 0;
+
+        for (int i = 0; i < k && i <= n; i++) {
+            long val = arr[i] % MOD;
+            f[i] = val;
+            if (val == 0L) {
+                zeroCount++;
+            } else {
+                prod = (prod * val) % MOD;
+            }
+        }
+
         if (n < k) {
-            return (int) (arr[n] % MOD);
+            return (int) f[n];
         }
 
-        // Rolling exponent vectors in a circular buffer of size k:
-        // expVec[i % k][j] = exponent of arr[j] in F(i)
-        long[][] expVec = new long[k][k];
-        long[] windowSum = new long[k];
-
-        for (int j = 0; j < k; j++) {
-            expVec[j][j] = 1L;
-            windowSum[j] = 1L; // F(k) uses each arr[j] once
-        }
-
-        long[] current = new long[k];
         for (int i = k; i <= n; i++) {
-            int oldestIdx = i % k;
-            for (int j = 0; j < k; j++) {
-                long val = windowSum[j];
-                current[j] = val;
-                // Remove F(i - k)'s contribution and add F(i)'s contribution
-                windowSum[j] = (windowSum[j] - expVec[oldestIdx][j] + val) % PHI_MOD;
-                if (windowSum[j] < 0) {
-                    windowSum[j] += PHI_MOD;
-                }
-                expVec[oldestIdx][j] = val;
+            long current = (zeroCount > 0) ? 0L : prod;
+            f[i] = current;
+
+            // Include f[i] in the rolling window
+            if (current == 0L) {
+                zeroCount++;
+            } else {
+                prod = (prod * current) % MOD;
+            }
+
+            // Remove f[i - k] from the rolling window
+            long outgoing = f[i - k];
+            if (outgoing == 0L) {
+                zeroCount--;
+            } else {
+                prod = (prod * modPow(outgoing, MOD - 2, MOD)) % MOD;
             }
         }
 
-        long ans = 1L;
-        for (int j = 0; j < k; j++) {
-            long base = arr[j] % MOD;
-            long exp = current[j];
-            if (exp == 0L && base == 0L) {
-                continue;
-            }
-            ans = (ans * modPow(base, exp, MOD)) % MOD;
-        }
-
-        return (int) ans;
+        return (int) f[n];
     }
 
     private long modPow(long base, long exp, long mod) {
