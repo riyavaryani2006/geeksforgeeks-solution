@@ -1,6 +1,6 @@
 class Solution {
     private static final long MOD = 1_000_000_007L;
-    private static final long PHI_MOD = MOD - 1; // Euler's totient for prime MOD
+    private static final long PHI_MOD = MOD - 1; // 1_000_000_006L (MOD is prime)
 
     public int findNthTerm(int n, int[] arr) {
         int k = arr.length;
@@ -8,31 +8,36 @@ class Solution {
             return (int) (arr[n] % MOD);
         }
 
-    
-        long[] f = new long[n + 1];
-        for (int i = 0; i < k; i++) {
-            f[i] = arr[i] % MOD;
-        }
-        long[][] dp = new long[k][n + 1];
+        // Rolling exponent vectors in a circular buffer of size k:
+        // expVec[i % k][j] = exponent of arr[j] in F(i)
+        long[][] expVec = new long[k][k];
+        long[] windowSum = new long[k];
+
         for (int j = 0; j < k; j++) {
-            dp[j][j] = 1;
+            expVec[j][j] = 1L;
+            windowSum[j] = 1L; // F(k) uses each arr[j] once
         }
 
+        long[] current = new long[k];
         for (int i = k; i <= n; i++) {
+            int oldestIdx = i % k;
             for (int j = 0; j < k; j++) {
-                long sum = 0;
-                for (int t = 1; t <= k; t++) {
-                    sum = (sum + dp[j][i - t]) % PHI_MOD;
+                long val = windowSum[j];
+                current[j] = val;
+                // Remove F(i - k)'s contribution and add F(i)'s contribution
+                windowSum[j] = (windowSum[j] - expVec[oldestIdx][j] + val) % PHI_MOD;
+                if (windowSum[j] < 0) {
+                    windowSum[j] += PHI_MOD;
                 }
-                dp[j][i] = sum;
+                expVec[oldestIdx][j] = val;
             }
         }
 
-        long ans = 1;
+        long ans = 1L;
         for (int j = 0; j < k; j++) {
             long base = arr[j] % MOD;
-            long exp = dp[j][n];
-            if (exp == 0 && base == 0) {
+            long exp = current[j];
+            if (exp == 0L && base == 0L) {
                 continue;
             }
             ans = (ans * modPow(base, exp, MOD)) % MOD;
@@ -42,9 +47,9 @@ class Solution {
     }
 
     private long modPow(long base, long exp, long mod) {
-        long result = 1;
+        long result = 1L;
         base %= mod;
-        while (exp > 0) {
+        while (exp > 0L) {
             if ((exp & 1L) == 1L) {
                 result = (result * base) % mod;
             }
